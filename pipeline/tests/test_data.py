@@ -93,3 +93,18 @@ def test_columns_have_one_value_per_neuron():
         for k, v in n.items():
             if isinstance(v, dict):
                 assert len(v["codes"]) == n["count"] and max(v["codes"]) < len(v["names"]), (ds, k)
+
+
+@pytest.mark.parametrize("ds,parts", [("fly-male", 4), ("fly-female", 1)])
+def test_outlines_are_light_and_keep_their_extent(ds, parts):
+    for k in range(1, parts + 1):
+        name = json.loads((OUT / ds / "outline/mesh" / f"{k}:0").read_text())["fragments"][0]
+        read = lambda raw: (np.frombuffer(raw[4 : 4 + 12 * int.from_bytes(raw[:4], "little")], "<f4").reshape(-1, 3),
+                            np.frombuffer(raw[4 + 12 * int.from_bytes(raw[:4], "little") :], "<u4"))
+        v, f = read((OUT / ds / "outline/mesh" / name).read_bytes())
+        original, _ = read((RAW / ds / f"{name}.ngmesh").read_bytes())
+        assert len(np.unique(f)) == len(v)  # every vertex is used, no index is out of range
+        assert f.max() < len(v) and len(f) // 3 < 27_000
+        size = np.ptp(original, axis=0)
+        assert (np.abs(v.min(0) - original.min(0)) < 0.03 * size).all()
+        assert (np.abs(v.max(0) - original.max(0)) < 0.03 * size).all()

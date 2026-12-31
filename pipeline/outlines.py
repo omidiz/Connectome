@@ -5,8 +5,6 @@ shape on an ordinary connection. They are simplified here and served by the site
 """
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
-
 import fast_simplification
 import numpy as np
 
@@ -49,8 +47,8 @@ def build() -> None:
             "scales": [{"key": "none", "encoding": "raw", "resolution": voxel, "size": [1, 1, 1], "chunk_sizes": [[1, 1, 1]]}],
         })
         write_json(folder / "mesh" / "info", {"@type": "neuroglancer_legacy_mesh"})
-        with ThreadPoolExecutor() as pool:
-            meshes = list(pool.map(lambda p: simplify((RAW / ds / f"{p}.ngmesh").read_bytes()), parts))
+        # One at a time: fast_simplification keeps its state in globals and mixes up parallel calls.
+        meshes = [simplify((RAW / ds / f"{p}.ngmesh").read_bytes()) for p in parts]
         for k, (part, mesh) in enumerate(zip(parts, meshes), 1):
             write_json(folder / "mesh" / f"{k}:0", {"fragments": [part]})
             (folder / "mesh" / part).write_bytes(mesh)
