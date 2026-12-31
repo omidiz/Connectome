@@ -4,8 +4,12 @@ interface ViewerWindow extends Window {
   viewer: { isReady(): boolean; state: { toJSON(): Record<string, any> } };
 }
 
-const viewerState = (page: Page) =>
-  page.frame({ url: /\/viewer\// })!.evaluate(() => (window as unknown as ViewerWindow).viewer.state.toJSON());
+const viewerState = async (page: Page) => {
+  const frame = page.frame({ url: /\/viewer\// })!;
+  // Over a real network the frame exists before its script has arrived and the scene is set.
+  await frame.waitForFunction(() => !!(window as unknown as ViewerWindow).viewer?.state.toJSON().layers?.length);
+  return frame.evaluate(() => (window as unknown as ViewerWindow).viewer.state.toJSON());
+};
 
 const neurons = async (page: Page): Promise<string[]> =>
   (await viewerState(page)).layers.find((l: { name: string }) => l.name === "neurons").segments;
