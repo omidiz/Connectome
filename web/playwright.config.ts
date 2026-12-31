@@ -3,7 +3,9 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
-  timeout: 45_000,
+  timeout: 90_000,
+  // Drawing 3D in software can keep a small CI machine busy for several seconds.
+  expect: { timeout: 25_000 },
   use: {
     baseURL: "http://localhost:4173",
     launchOptions: {
