@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Raw downloads and generated site data (rebuilt by the pipeline)
+data/
+web/public/data/
+web/public/viewer/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.wrangler/

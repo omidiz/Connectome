@@ -1,0 +1,36 @@
+# Every file the pipeline downloads. `fetch.py` refuses a file whose sha256 differs,
+# so a silent change at the source cannot reach the site.
+settings:
+  # Fly connections below this many synapses are left out of the site.
+  malecns_min_synapses: 5
+  # A cell-type connection is kept when it supplies at least this share of the
+  # receiving type's input synapses.
+  malecns_type_min_input_fraction: 0.01
+
+files:
+  - path: worm/adjacency.xlsx
+    url: https://wormwiring.org/si/SI%205%20Connectome%20adjacency%20matrices,%20corrected%20July%202020.xlsx
+    sha256: 1f4fdbf84746b69b49a8da0816f52787860ce349b638dce37924ba80f90c70c9
+  - path: worm/cells.xlsx
+    url: https://wormwiring.org/si/SI%204%20Cell%20lists.xlsx
+    sha256: f5c524407e196ba8045cfb86fb996d41730e4b899a7c24b0c525a4d2ad0a7376
+  - path: worm/classes.xlsx
+    url: https://wormwiring.org/si/SI%206%20Cell%20class%20lists.xlsx
+    sha256: 6a9d4d5f0568944a04b6f3b42959196bf9c2440dfc5fea4d805f195aaa3195bc
+  # GitHub does not promise byte-identical archives, so this one is pinned by commit.
+  - path: worm/c302.tar.gz
+    url: https://codeload.github.com/openworm/c302/tar.gz/d542a44bf2662f79e0ad23342a959a181a920877
+    sha256: null
+  - path: malecns/annotations.feather
+    url: https://storage.googleapis.com/flyem-male-cns/v1.0.1/connectome-data/flat-connectome/body-annotations-male-cns-v1.0.1-minconf-0.5.feather
+    sha256: af562217946531bd09a507894023cb2e54b197e9db926a5d21ce1dbc6d911dd7
+  # v1.0.1 ships no transmitter table; v1.0 is the most recent one.
+  - path: malecns/nt.feather
+    url: https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/body-neurotransmitters-male-cns-v1.0.feather
+    sha256: 95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621
+  - path: malecns/weights.feather
+    url: https://storage.googleapis.com/flyem-male-cns/v1.0.1/connectome-data/flat-connectome/connectome-weights-male-cns-v1.0.1-minconf-0.5-traced-only.feather
+    sha256: 2ae3ebca4a1a3b2453c1a5cf423ed91946b051e8dd67afd132994fd7439d0836
+  - path: flywire/annotations.tsv
+    url: https://raw.githubusercontent.com/flyconnectome/flywire_annotations/main/supplemental_files/Supplemental_file1_neuron_annotations.tsv
+    sha256: b214970b55d2fbe0853bba536fdcb9e28730f4eb7ab06f600491df795da683cd
