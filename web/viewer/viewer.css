@@ -1,0 +1,5 @@
+html, body { margin: 0; background: #000; }
+#neuroglancer-container { position: fixed; inset: 0; }
+/* The page around the embedded view has its own controls. */
+.embedded .neuroglancer-display-dimensions-widget,
+.embedded .neuroglancer-data-panel-layout-controls { display: none; }
