@@ -4,7 +4,7 @@ from __future__ import annotations
 import shutil
 from concurrent.futures import ProcessPoolExecutor
 
-from . import fetch, flywire, malecns, worm
+from . import fetch, flywire, malecns, outlines, worm
 from .pack import OUT
 
 
@@ -21,7 +21,7 @@ def main() -> None:
     fetch.main()
     shutil.rmtree(OUT, ignore_errors=True)
     with ProcessPoolExecutor(3) as pool:
-        for job in [pool.submit(m.build) for m in (malecns, worm, flywire)]:
+        for job in [pool.submit(m.build) for m in (malecns, worm, flywire, outlines)]:
             job.result()
     check_limits()
 

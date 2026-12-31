@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import shutil
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -27,7 +28,7 @@ def fetch(entry: dict) -> str:
         return f"have  {entry['path']}"
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(dest.name + ".part")
-    with urllib.request.urlopen(entry["url"], timeout=120) as r, part.open("wb") as f:
+    with urllib.request.urlopen(urllib.parse.quote(entry["url"], safe=":/%,"), timeout=120) as r, part.open("wb") as f:
         shutil.copyfileobj(r, f, 1 << 20)
     if expected and (got := sha256(part)) != expected:
         part.unlink()

@@ -35,11 +35,18 @@ interface Source {
 
 const pre = (url: string) => `precomputed://${url}`;
 
-const shell = (name: string, url: string, segments: string[]): Layer => ({
+const onSite = (path: string) => pre(`${window.location.origin}/data/${path}`);
+
+/** Simplified outlines made by pipeline/outlines.py. */
+const outline = (ds: string, parts: number): Layer => ({
   type: "segmentation",
-  name,
-  source: { url: pre(url), subsources: { default: false, mesh: true }, enableDefaultSubsources: false },
-  segments,
+  name: "outline",
+  source: () => ({
+    url: onSite(`${ds}/outline`),
+    subsources: { default: false, mesh: true },
+    enableDefaultSubsources: false,
+  }),
+  segments: Array.from({ length: parts }, (_, i) => String(i + 1)),
   objectAlpha: 0.12,
   meshSilhouetteRendering: 3,
   segmentDefaultColor: "#7d86a0",
@@ -53,14 +60,14 @@ const SOURCES: Record<string, Source> = {
   "worm-hermaphrodite": {
     voxel: [1, 1, 1],
     home: { position: [0, 49000, 0], scale: 760000, orientation: [-0.5, -0.5, 0.5, 0.5] },
-    segmentation: () => pre(`${window.location.origin}/data/worm-hermaphrodite/skeletons`),
+    segmentation: () => onSite("worm-hermaphrodite/skeletons"),
     skeletons: true,
     meshes: false,
     context: [
       {
         type: "segmentation",
         name: "whole nervous system",
-        source: () => pre(`${window.location.origin}/data/worm-hermaphrodite/skeletons`),
+        source: () => onSite("worm-hermaphrodite/skeletons"),
         segments: Array.from({ length: 302 }, (_, i) => String(i + 1)),
         segmentDefaultColor: "#d3d9e4",
         skeletonRendering: { mode3d: "lines", lineWidth3d: 1 },
@@ -75,10 +82,7 @@ const SOURCES: Record<string, Source> = {
     segmentation: pre("gs://flyem-male-cns/v1.0.1/segmentation"),
     skeletons: true,
     meshes: true,
-    context: [
-      shell("brain outline", "gs://flyem-male-cns/rois/fullbrain-major-shells", ["1", "2", "3"]),
-      shell("nerve cord outline", "gs://flyem-male-cns/rois/vnc-neuropil-shell-v2", ["1"]),
-    ],
+    context: [outline("fly-male", 4)],
   },
   "fly-female": {
     voxel: [4, 4, 40],
@@ -87,7 +91,7 @@ const SOURCES: Record<string, Source> = {
     segmentation: pre("gs://flywire_v141_m783"),
     skeletons: true,
     meshes: true,
-    context: [shell("brain outline", "gs://flywire_neuropil_meshes/whole_neuropil/brain_mesh_v3", ["1"])],
+    context: [outline("fly-female", 1)],
   },
   "mouse-cortex": {
     voxel: [4, 4, 40],
@@ -152,10 +156,10 @@ export function buildState(ds: Dataset, scene: Scene): Record<string, unknown> {
   const shown = new Set(scene.shapes.map((x) => x.id));
   for (const c of s.context ?? []) {
     // Worm context uses the same shapes; drawing one twice would hide the highlighted copy.
-    const own = typeof c.source === "function";
+    const own = c.name === "whole nervous system";
     layers.push({
       ...c,
-      source: own ? (c.source as () => string)() : c.source,
+      source: (c.source as () => unknown)(),
       segments: own ? (c.segments as string[]).filter((x) => !shown.has(x)) : c.segments,
     });
   }

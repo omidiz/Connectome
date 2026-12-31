@@ -32,5 +32,20 @@ files:
     url: https://storage.googleapis.com/flyem-male-cns/v1.0.1/connectome-data/flat-connectome/connectome-weights-male-cns-v1.0.1-minconf-0.5-traced-only.feather
     sha256: 2ae3ebca4a1a3b2453c1a5cf423ed91946b051e8dd67afd132994fd7439d0836
   - path: flywire/annotations.tsv
-    url: https://raw.githubusercontent.com/flyconnectome/flywire_annotations/main/supplemental_files/Supplemental_file1_neuron_annotations.tsv
+    url: https://raw.githubusercontent.com/flyconnectome/flywire_annotations/a83b2776d60d5764cef36b927f5f9679c16c47a2/supplemental_files/Supplemental_file1_neuron_annotations.tsv
     sha256: b214970b55d2fbe0853bba536fdcb9e28730f4eb7ab06f600491df795da683cd
+  - path: fly-male/brain.ngmesh
+    url: https://storage.googleapis.com/flyem-male-cns/rois/fullbrain-major-shells/mesh/CB.ngmesh
+    sha256: 65cb8de1176b699d292dd60628bee2fe4365af9640e0876dca3d172134ceb5f4
+  - path: fly-male/optic-left.ngmesh
+    url: https://storage.googleapis.com/flyem-male-cns/rois/fullbrain-major-shells/mesh/OL(L).ngmesh
+    sha256: 32734b5d6c7f86eeef1c1d13bbc454b28ad8c827af94fd50421aca631789b58e
+  - path: fly-male/optic-right.ngmesh
+    url: https://storage.googleapis.com/flyem-male-cns/rois/fullbrain-major-shells/mesh/OL(R).ngmesh
+    sha256: 9732a316bbdb528d23be0db8afd677d7b8c80e3a1bc700c41325896646c80390
+  - path: fly-male/nerve-cord.ngmesh
+    url: https://storage.googleapis.com/flyem-male-cns/rois/vnc-neuropil-shell-v2/mesh/vnc-neuropil-shell.ngmesh
+    sha256: bed9861f456bf747ef7e93c38c756ac42c9c11f0a10b30b646d78512edb5e56e
+  - path: fly-female/brain.ngmesh
+    url: https://storage.googleapis.com/flywire_neuropil_meshes/whole_neuropil/brain_mesh_v3/mesh/1:0:0
+    sha256: 389d49b684f851eceab3971be94875eb9acf7fad05530253ce8ed9dd5618bd6a

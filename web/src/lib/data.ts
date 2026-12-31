@@ -128,7 +128,7 @@ export interface Filter {
 }
 
 /** Best matches first: exact, then prefix, then anywhere in the name, type or id. */
-export function search(n: Nodes, f: Filter, limit: number): { hits: number[]; total: number } {
+export function search(n: Nodes, f: Filter, limit: number): { hits: number[]; total: number; exact: number } {
   const q = f.query.trim().toLowerCase();
   const rankText = (s: string) => {
     if (!s) return 9;
@@ -139,6 +139,7 @@ export function search(n: Nodes, f: Filter, limit: number): { hits: number[]; to
   const subRank = q && n.sub ? n.sub.names.map((s) => (rankText(s) < 9 ? 3 : 9)) : null;
   const buckets: number[][] = [[], [], [], []];
   let total = 0;
+  let exact = 0;
   const end = f.group ? n.count : n.neurons;
   for (let i = 0; i < end; i++) {
     if (f.group && n.group.codes[i] !== f.group) continue;
@@ -152,7 +153,8 @@ export function search(n: Nodes, f: Filter, limit: number): { hits: number[]; to
       if (r === 9) continue;
     }
     total++;
+    if (q && r === 0) exact++;
     if (buckets[r].length < limit) buckets[r].push(i);
   }
-  return { hits: buckets.flat().slice(0, limit), total };
+  return { hits: buckets.flat().slice(0, limit), total, exact };
 }

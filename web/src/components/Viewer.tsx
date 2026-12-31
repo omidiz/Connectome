@@ -7,9 +7,10 @@ interface NgState {
   restoreState(s: unknown): void;
   toJSON(): Record<string, unknown>;
 }
-type NgWindow = Window & { viewer?: { state: NgState } };
+type NgWindow = Window & { viewer?: { state: NgState; isReady(): boolean } };
 
-const CAMERA_KEYS = ["position", "projectionScale", "projectionOrientation", "crossSectionScale", "crossSectionOrientation"];
+// Positions and scales are counted in the units of `dimensions`, so that travels with them.
+const CAMERA_KEYS = ["dimensions", "position", "projectionScale", "projectionOrientation", "crossSectionScale", "crossSectionOrientation"];
 
 /**
  * The 3D view. `focus` names what the camera points at: while it stays the same,
@@ -18,6 +19,7 @@ const CAMERA_KEYS = ["position", "projectionScale", "projectionOrientation", "cr
 export function Viewer({ ds, scene, focus }: { ds: Dataset; scene: Scene; focus: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(true);
   const shown = useRef("");
 
   useEffect(() => {
@@ -40,6 +42,16 @@ export function Viewer({ ds, scene, focus }: { ds: Dataset; scene: Scene; focus:
     }
     shown.current = focus;
     viewer.state.restoreState(next);
+    setBusy(true);
+    const started = Date.now();
+    const timer = setInterval(() => {
+      // Layers take a moment to register, so an immediate "ready" means nothing yet.
+      if (Date.now() - started > 700 && viewer.isReady()) {
+        setBusy(false);
+        clearInterval(timer);
+      }
+    }, 300);
+    return () => clearInterval(timer);
   }, [ready, ds, scene, focus]);
 
   const probe = probeUrl(ds.id);
@@ -52,7 +64,9 @@ export function Viewer({ ds, scene, focus }: { ds: Dataset; scene: Scene; focus:
   return (
     <div className="stage">
       <iframe ref={frame} src="/viewer/index.html" title={`3D view of ${ds.title}`} />
-      {!ready && <p className="stage-note">Starting the 3D view…</p>}
+      {(!ready || busy) && !reachable.error && (
+        <p className="stage-note" role="status">{ready ? "Loading shapes…" : "Starting the 3D view…"}</p>
+      )}
       {reachable.error && (
         <p className="stage-note stage-warn" role="alert">
           The server that hosts these shapes is not answering. Partners and statistics still work. Try the 3D view again later.

@@ -172,6 +172,7 @@ const KindLegend = () => (
 );
 
 const PAGE = 100;
+const cells = (n: number) => `${n.toLocaleString("en")} ${n === 1 ? "cell" : "cells"}`;
 
 function NeuronList({ ds, nodes }: { ds: Dataset; nodes: Nodes }) {
   const [params, setParams] = useSearchParams();
@@ -185,7 +186,7 @@ function NeuronList({ ds, nodes }: { ds: Dataset; nodes: Nodes }) {
     if (q !== null) setQuery(q);
   }, [q]);
   useEffect(() => setLimit(PAGE), [late, group, nt]);
-  const { hits, total } = useMemo(() => search(nodes, { query: late, group, nt }, limit), [nodes, late, group, nt, limit]);
+  const { hits, total, exact } = useMemo(() => search(nodes, { query: late, group, nt }, limit), [nodes, late, group, nt, limit]);
   return (
     <div className="finder">
       <label className="field">
@@ -219,7 +220,11 @@ function NeuronList({ ds, nodes }: { ds: Dataset; nodes: Nodes }) {
         )}
       </div>
       <p className="muted" aria-live="polite">
-        {total === 0 ? "No match. Try a shorter name, or clear the filters." : `${total.toLocaleString("en")} ${total === 1 ? "cell" : "cells"}`}
+        {total === 0
+          ? "No match. Try a shorter name, or clear the filters."
+          : exact > 0 && exact < total
+            ? `${cells(exact)} named exactly “${late.trim()}”, then ${cells(total - exact)} with a similar name`
+            : cells(total)}
       </p>
       <ul className="cells">
         {hits.map((i) => (

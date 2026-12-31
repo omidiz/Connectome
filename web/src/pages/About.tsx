@@ -39,7 +39,8 @@ export function About() {
         <p>
           Connections are prepared in advance and searched in your browser. 3D shapes and EM images are streamed from the
           publishers’ own servers, so they need those servers to be online. The 3D view is a build of{" "}
-          <a href="https://github.com/google/neuroglancer" target="_blank" rel="noreferrer">Neuroglancer</a>, Apache License 2.0.
+          <a href="https://github.com/google/neuroglancer" target="_blank" rel="noreferrer">Neuroglancer</a>, Apache License 2.0.{" "}
+          <a href="/licenses.txt">Full license texts</a>
         </p>
       </section>
     </main>

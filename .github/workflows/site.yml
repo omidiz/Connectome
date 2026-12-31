@@ -1,0 +1,66 @@
+name: Site
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to Cloudflare Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q pipeline/tests/test_metrics.py
+
+      - uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: raw-${{ hashFiles('pipeline/sources.yaml') }}
+      - uses: actions/cache@v4
+        id: built
+        with:
+          path: web/public/data
+          key: built-${{ hashFiles('pipeline/*.py', 'pipeline/sources.yaml', 'requirements.txt') }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        run: python -m pipeline.build
+      - run: python -m pipeline.fetch && python -m pytest -q pipeline/tests/test_data.py
+
+      - run: npm ci
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - run: npm run build:viewer && npm run build
+        working-directory: web
+      - run: npx playwright install --with-deps chromium && npm run e2e
+        working-directory: web
+
+      # Publishing never happens on a push: someone has to start the workflow and tick the box.
+      - if: github.event_name == 'workflow_dispatch' && inputs.publish
+        run: npx --yes wrangler@4 pages deploy dist --project-name connectome-atlas --branch main
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
