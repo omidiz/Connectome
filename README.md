@@ -60,7 +60,8 @@ To refresh the example cells for mouse and human: `pip install tensorstore`, the
 ## Publish it
 
 The `Site` workflow builds and tests every push. It publishes to Cloudflare Pages only when you start it
-by hand and tick **Publish**. Before the first time:
+by hand and tick **Publish**, then runs the browser tests against <https://connectome-atlas.pages.dev>.
+Before the first time:
 
 1. In Cloudflare, create a Pages project named `connectome-atlas` (direct upload).
 2. In Cloudflare, create an API token with the *Cloudflare Pages: Edit* permission.

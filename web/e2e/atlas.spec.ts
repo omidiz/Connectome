@@ -123,3 +123,13 @@ test("no page scrolls sideways on a phone", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390);
   }
 });
+
+test("every page opens from its own address, and a missing data file is a 404", async ({ request }) => {
+  for (const path of ["/", "/d/fly-male", "/d/worm-hermaphrodite/AVAL", "/routes", "/compare", "/about"]) {
+    const page = await request.get(path, { maxRedirects: 0 });
+    expect(page.status(), path).toBe(200);
+    expect(await page.text(), path).toContain('<div id="root">');
+  }
+  for (const path of ["/data/fly-male/missing.bin", "/assets/missing.js", "/viewer/missing.js"])
+    expect((await request.get(path)).status(), path).toBe(404);
+});
